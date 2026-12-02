@@ -1,0 +1,56 @@
+name: FinderActions
+options:
+  bundleIdPrefix: com.zhaoxiaolong
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  minimumXcodeGenVersion: 2.38.0
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_HARDENED_RUNTIME: NO
+    GENERATE_INFOPLIST_FILE: NO
+
+targets:
+  FinderActions:
+    type: application
+    platform: macOS
+    sources:
+      - path: FinderActions
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zhaoxiaolong.FinderActions
+        INFOPLIST_FILE: FinderActions/Info.plist
+        COMBINE_HIDPI_IMAGES: YES
+    dependencies:
+      - target: FinderActionsExtension
+        embed: true
+        codeSign: true
+
+  FinderActionsExtension:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: FinderActionsExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zhaoxiaolong.FinderActions.FinderActionsExtension
+        INFOPLIST_FILE: FinderActionsExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: FinderActionsExtension/FinderActionsExtension.entitlements
+        SKIP_INSTALL: YES
+
+schemes:
+  FinderActions:
+    build:
+      targets:
+        FinderActions: all
+    run:
+      config: Debug
+    archive:
+      config: Release
