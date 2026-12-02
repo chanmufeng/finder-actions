@@ -28,6 +28,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.zhaoxiaolong.FinderActions
         INFOPLIST_FILE: FinderActions/Info.plist
         COMBINE_HIDPI_IMAGES: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     dependencies:
       - target: FinderActionsExtension
         embed: true

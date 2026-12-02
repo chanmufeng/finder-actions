@@ -39,6 +39,9 @@ This generates the Xcode project, builds a Release app, copies it to
 During development, use `make reload` to rebuild, reinstall, re-enable the
 extension, and restart Finder.
 
+The app icon is rendered by `scripts/render-app-icon.swift` into an asset
+catalog; regenerate it with `make app-icon`.
+
 ## Package as DMG
 
 ```sh

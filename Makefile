@@ -11,7 +11,7 @@ ifeq ($(SIGN_IDENTITY),)
 SIGN_IDENTITY := -
 endif
 
-.PHONY: all generate signing-cert build install enable reload dmg reset clean
+.PHONY: all generate signing-cert app-icon build install enable reload dmg reset clean
 
 all: install
 
@@ -20,6 +20,9 @@ generate:
 
 signing-cert:
 	./scripts/create-signing-cert.sh
+
+app-icon:
+	swift scripts/render-app-icon.swift
 
 build: generate
 	xcodebuild -project $(XCODEPROJ) -scheme FinderActions -configuration Release \
