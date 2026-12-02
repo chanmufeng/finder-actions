@@ -51,9 +51,15 @@ dmg: build
 	mkdir -p "$(DIST_DIR)/staging"
 	cp -R "$(BUILD_DIR)/Build/Products/Release/$(APP_NAME).app" "$(DIST_DIR)/staging/$(APP_NAME).app"
 	ln -s /Applications "$(DIST_DIR)/staging/Applications"
+	cp "$(BUILD_DIR)/Build/Products/Release/$(APP_NAME).app/Contents/Resources/AppIcon.icns" "$(DIST_DIR)/staging/.VolumeIcon.icns"
 	VERSION=$$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$(DIST_DIR)/staging/$(APP_NAME).app/Contents/Info.plist") && \
-		/usr/sbin/diskutil image create from --format UDZO --volumeName "$(APP_NAME)" "$(DIST_DIR)/staging" "$(DIST_DIR)/$(APP_NAME)-$${VERSION}.dmg"
-	rm -rf "$(DIST_DIR)/staging"
+	/usr/bin/hdiutil detach "/Volumes/$(APP_NAME)" >/dev/null 2>&1; \
+	/usr/bin/hdiutil create -volname "$(APP_NAME)" -srcfolder "$(DIST_DIR)/staging" -fs HFS+ -format UDRW -ov "$(DIST_DIR)/rw.dmg" && \
+	/usr/bin/hdiutil attach "$(DIST_DIR)/rw.dmg" -nobrowse -noautoopen && \
+	/usr/bin/SetFile -a C "/Volumes/$(APP_NAME)" && \
+	/usr/bin/hdiutil detach "/Volumes/$(APP_NAME)" && \
+	/usr/sbin/diskutil image create from --format UDZO "$(DIST_DIR)/rw.dmg" "$(DIST_DIR)/$(APP_NAME)-$${VERSION}.dmg"
+	rm -rf "$(DIST_DIR)/staging" "$(DIST_DIR)/rw.dmg"
 	@ls -lh "$(DIST_DIR)"/*.dmg
 
 reset:
