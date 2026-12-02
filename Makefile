@@ -5,17 +5,25 @@ INSTALL_DIR := $(HOME)/Applications
 EXTENSION_ID := com.zhaoxiaolong.FinderActions.FinderActionsExtension
 XCODEPROJ := FinderActions.xcodeproj
 LSREGISTER := /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister
+# Prefer a stable local signing identity so Accessibility grants survive rebuilds.
+SIGN_IDENTITY := $(shell /usr/bin/security find-identity -v -p codesigning 2>/dev/null | /usr/bin/grep -F "Finder Actions Local Signing" | /usr/bin/head -1 | /usr/bin/sed 's/.*"\(.*\)".*/\1/')
+ifeq ($(SIGN_IDENTITY),)
+SIGN_IDENTITY := -
+endif
 
-.PHONY: all generate build install enable reload dmg reset clean
+.PHONY: all generate signing-cert build install enable reload dmg reset clean
 
 all: install
 
 generate:
 	xcodegen generate
 
+signing-cert:
+	./scripts/create-signing-cert.sh
+
 build: generate
 	xcodebuild -project $(XCODEPROJ) -scheme FinderActions -configuration Release \
-		-derivedDataPath $(BUILD_DIR) build
+		-derivedDataPath $(BUILD_DIR) CODE_SIGN_IDENTITY="$(SIGN_IDENTITY)" build
 
 install: build
 	mkdir -p "$(INSTALL_DIR)"

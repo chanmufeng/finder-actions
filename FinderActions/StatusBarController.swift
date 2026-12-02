@@ -25,6 +25,14 @@ final class StatusBarController {
         enableItem.target = self
         menu.addItem(enableItem)
 
+        let accessibilityItem = NSMenuItem(
+            title: "Grant Accessibility Permission…",
+            action: #selector(openAccessibilitySettings),
+            keyEquivalent: ""
+        )
+        accessibilityItem.target = self
+        menu.addItem(accessibilityItem)
+
         menu.addItem(.separator())
 
         let quitItem = NSMenuItem(
@@ -41,6 +49,15 @@ final class StatusBarController {
     @objc private func openExtensionsSettings() {
         let url = URL(
             string: "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointIdentifier=com.apple.FinderSync"
+        )
+        if let url {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    @objc private func openAccessibilitySettings() {
+        let url = URL(
+            string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
         )
         if let url {
             NSWorkspace.shared.open(url)

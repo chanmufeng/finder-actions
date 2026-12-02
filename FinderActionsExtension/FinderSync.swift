@@ -4,30 +4,52 @@ import FinderSync
 import UniformTypeIdentifiers
 
 final class FinderSync: FIFinderSync {
-    private static let finderIcon: NSImage = {
-        let icon = NSWorkspace.shared.icon(
-            forFile: "/System/Library/CoreServices/Finder.app"
-        )
-        icon.size = NSSize(width: 16, height: 16)
-        return icon
-    }()
+    private static let finderIcon = menuIcon(
+        from: NSWorkspace.shared.icon(forFile: "/System/Library/CoreServices/Finder.app")
+    )
 
-    private static let markdownIcon: NSImage = {
-        let type = UTType(filenameExtension: "md") ?? .plainText
-        let icon = NSWorkspace.shared.icon(for: type)
-        icon.size = NSSize(width: 16, height: 16)
-        return icon
-    }()
+    private static let markdownIcon = menuIcon(
+        from: NSWorkspace.shared.icon(for: UTType(filenameExtension: "md") ?? .plainText)
+    )
 
-    private static let textIcon: NSImage = {
-        let icon = NSWorkspace.shared.icon(for: .plainText)
-        icon.size = NSSize(width: 16, height: 16)
-        return icon
-    }()
+    private static let textIcon = menuIcon(
+        from: NSWorkspace.shared.icon(for: .plainText)
+    )
+
+    /// Keeps a single 16x16 bitmap representation. Passing the system icon as-is
+    /// makes Finder serialize every large representation over XPC on each menu
+    /// build, which noticeably delays the menu.
+    private static func menuIcon(from source: NSImage) -> NSImage {
+        let size = NSSize(width: 16, height: 16)
+        guard let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: 16,
+            pixelsHigh: 16,
+            bitsPerSample: 8,
+            samplesPerPixel: 4,
+            hasAlpha: true,
+            isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0,
+            bitsPerPixel: 0
+        ) else {
+            return source
+        }
+
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        source.draw(in: NSRect(origin: .zero, size: size))
+        NSGraphicsContext.restoreGraphicsState()
+
+        let image = NSImage(size: size)
+        image.addRepresentation(rep)
+        return image
+    }
 
     private let copyPathAction = CopyPathAction()
     private let copyNameAction = CopyNameAction()
     private let openTerminalAction = OpenTerminalAction()
+    private let toggleHiddenAction = ToggleHiddenAction()
     private let newFileAction = NewFileAction()
     private var currentMenuKind: FIMenuKind = .contextualMenuForItems
 
@@ -37,6 +59,7 @@ final class FinderSync: FIFinderSync {
         // Inside the sandbox, FileManager.homeDirectoryForCurrentUser points at the
         // container, so read the real home from the passwd entry instead.
         FIFinderSyncController.default().directoryURLs = [Self.realHomeDirectory()]
+        HiddenFilesState.start()
     }
 
     private static func realHomeDirectory() -> URL {
@@ -131,6 +154,15 @@ final class FinderSync: FIFinderSync {
         terminalItem.image = Self.finderIcon
         submenu.addItem(terminalItem)
 
+        let hiddenItem = NSMenuItem(
+            title: HiddenFilesState.isShowing ? MenuText.hideHidden : MenuText.showHidden,
+            action: #selector(toggleHiddenFiles),
+            keyEquivalent: ""
+        )
+        hiddenItem.target = self
+        hiddenItem.image = Self.finderIcon
+        submenu.addItem(hiddenItem)
+
         return submenu
     }
 
@@ -140,6 +172,10 @@ final class FinderSync: FIFinderSync {
 
     @objc private func copyName() {
         copyNameAction.perform(urls: contextURLs())
+    }
+
+    @objc private func toggleHiddenFiles() {
+        toggleHiddenAction.perform()
     }
 
     @objc private func openInTerminal() {
