@@ -9,6 +9,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         registerLoginItem()
     }
 
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls {
+            NewFileService.handle(url: url)
+        }
+    }
+
     private func registerLoginItem() {
         // Best effort. Ad-hoc signed builds may be rejected; ignore so launch never fails.
         try? SMAppService.mainApp.register()

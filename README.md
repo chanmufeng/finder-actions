@@ -8,7 +8,14 @@ Finder context menu.
 - **拷贝完整路径** — copy the absolute path(s) of the selected item(s) to the clipboard.
 - **在终端打开** — open Terminal at the selected folder, or at the parent folder of a
   selected file.
+- **新建文件** — create an empty Markdown (`.md`) or text (`.txt`) file. Appears when
+  right-clicking empty space or a folder; the file is named `未命名.md` / `未命名.txt`
+  and gets a numeric suffix on collision.
 - Works both on selected items and on the empty area of a Finder window.
+
+The extension is sandboxed and cannot write files itself, so the new-file action
+asks the (unsandboxed) host app to create the file through a `finder-actions://`
+URL scheme.
 
 ## Requirements
 

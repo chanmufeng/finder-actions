@@ -3,6 +3,7 @@ BUILD_DIR := build
 INSTALL_DIR := $(HOME)/Applications
 EXTENSION_ID := com.zhaoxiaolong.FinderActions.FinderActionsExtension
 XCODEPROJ := FinderActions.xcodeproj
+LSREGISTER := /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister
 
 .PHONY: all generate build install enable reload reset clean
 
@@ -17,8 +18,11 @@ build: generate
 
 install: build
 	mkdir -p "$(INSTALL_DIR)"
+	-pkill -x $(APP_NAME)
 	rm -rf "$(INSTALL_DIR)/$(APP_NAME).app"
 	cp -R "$(BUILD_DIR)/Build/Products/Release/$(APP_NAME).app" "$(INSTALL_DIR)/$(APP_NAME).app"
+	-"$(LSREGISTER)" -u "$(BUILD_DIR)/Build/Products/Release/$(APP_NAME).app" >/dev/null 2>&1
+	"$(LSREGISTER)" -f "$(INSTALL_DIR)/$(APP_NAME).app"
 	open "$(INSTALL_DIR)/$(APP_NAME).app"
 
 enable:

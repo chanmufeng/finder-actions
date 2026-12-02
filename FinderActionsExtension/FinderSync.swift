@@ -5,6 +5,7 @@ import FinderSync
 final class FinderSync: FIFinderSync {
     private let copyPathAction = CopyPathAction()
     private let openTerminalAction = OpenTerminalAction()
+    private let newFileAction = NewFileAction()
     private var currentMenuKind: FIMenuKind = .contextualMenuForItems
 
     override init() {
@@ -25,21 +26,59 @@ final class FinderSync: FIFinderSync {
 
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {
         switch menuKind {
-        case .contextualMenuForItems, .contextualMenuForContainer:
+        case .contextualMenuForContainer:
             currentMenuKind = menuKind
-            return makeRootMenu()
+            let menu = NSMenu(title: "")
+            menu.addItem(makeFinderActionsItem())
+            menu.addItem(makeNewFileItem())
+            return menu
+        case .contextualMenuForItems:
+            currentMenuKind = menuKind
+            let menu = NSMenu(title: "")
+            menu.addItem(makeFinderActionsItem())
+            if selectedFolder() != nil {
+                menu.addItem(makeNewFileItem())
+            }
+            return menu
         default:
             return nil
         }
     }
 
-    private func makeRootMenu() -> NSMenu {
-        let menu = NSMenu(title: "")
-        let rootItem = NSMenuItem(title: MenuText.root, action: nil, keyEquivalent: "")
-        rootItem.image = NSImage(systemSymbolName: "command", accessibilityDescription: MenuText.root)
-        rootItem.submenu = makeActionSubmenu()
-        menu.addItem(rootItem)
-        return menu
+    private func makeFinderActionsItem() -> NSMenuItem {
+        let item = NSMenuItem(title: MenuText.root, action: nil, keyEquivalent: "")
+        item.image = NSImage(systemSymbolName: "command", accessibilityDescription: MenuText.root)
+        item.submenu = makeActionSubmenu()
+        return item
+    }
+
+    private func makeNewFileItem() -> NSMenuItem {
+        let item = NSMenuItem(title: MenuText.newFile, action: nil, keyEquivalent: "")
+        item.image = NSImage(
+            systemSymbolName: "doc.badge.plus",
+            accessibilityDescription: MenuText.newFile
+        )
+
+        let submenu = NSMenu(title: MenuText.newFile)
+        submenu.addItem(makeNewFileEntry(
+            title: MenuText.markdown,
+            symbol: "doc.text",
+            action: #selector(newMarkdownFile)
+        ))
+        submenu.addItem(makeNewFileEntry(
+            title: MenuText.text,
+            symbol: "doc.plaintext",
+            action: #selector(newTextFile)
+        ))
+        item.submenu = submenu
+        return item
+    }
+
+    private func makeNewFileEntry(title: String, symbol: String, action: Selector) -> NSMenuItem {
+        let entry = NSMenuItem(title: title, action: action, keyEquivalent: "")
+        entry.target = self
+        entry.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
+        return entry
     }
 
     private func makeActionSubmenu() -> NSMenu {
@@ -73,6 +112,31 @@ final class FinderSync: FIFinderSync {
             ? FIFinderSyncController.default().targetedURL()
             : nil
         openTerminalAction.perform(urls: contextURLs(), containerDirectory: container)
+    }
+
+    @objc private func newMarkdownFile() {
+        newFileAction.perform(kind: .markdown, directory: targetDirectory())
+    }
+
+    @objc private func newTextFile() {
+        newFileAction.perform(kind: .text, directory: targetDirectory())
+    }
+
+    /// The folder a new file should be created in.
+    private func targetDirectory() -> URL? {
+        let controller = FIFinderSyncController.default()
+        if currentMenuKind == .contextualMenuForContainer {
+            return controller.targetedURL()
+        }
+        return selectedFolder() ?? controller.targetedURL()
+    }
+
+    /// The first selected folder, if any. New-file entries only appear when the
+    /// user right-clicked a folder.
+    private func selectedFolder() -> URL? {
+        guard let selected = FIFinderSyncController.default().selectedItemURLs(),
+              !selected.isEmpty else { return nil }
+        return selected.first(where: { $0.hasDirectoryPath })
     }
 
     /// Selected items when right-clicking a selection, otherwise the current folder.
