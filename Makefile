@@ -11,7 +11,7 @@ ifeq ($(SIGN_IDENTITY),)
 SIGN_IDENTITY := -
 endif
 
-.PHONY: all generate signing-cert app-icon build install enable reload dmg reset clean
+.PHONY: all generate signing-cert app-icon build install enable reload dmg release reset clean
 
 all: install
 
@@ -26,7 +26,8 @@ app-icon:
 
 build: generate
 	xcodebuild -project $(XCODEPROJ) -scheme FinderActions -configuration Release \
-		-derivedDataPath $(BUILD_DIR) CODE_SIGN_IDENTITY="$(SIGN_IDENTITY)" build
+		-derivedDataPath $(BUILD_DIR) ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+		CODE_SIGN_IDENTITY="$(SIGN_IDENTITY)" build
 
 install: build
 	mkdir -p "$(INSTALL_DIR)"
@@ -61,6 +62,11 @@ dmg: build
 	/usr/sbin/diskutil image create from --format UDZO "$(DIST_DIR)/rw.dmg" "$(DIST_DIR)/$(APP_NAME)-$${VERSION}.dmg"
 	rm -rf "$(DIST_DIR)/staging" "$(DIST_DIR)/rw.dmg"
 	@ls -lh "$(DIST_DIR)"/*.dmg
+
+# Distribution build: universal, ad-hoc signed, no dependency on a local
+# signing identity so the DMG behaves the same on any Mac.
+release:
+	$(MAKE) dmg SIGN_IDENTITY=-
 
 reset:
 	pluginkit -e ignore -i $(EXTENSION_ID) || true
