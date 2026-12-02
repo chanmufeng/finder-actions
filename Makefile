@@ -1,11 +1,12 @@
 APP_NAME := FinderActions
 BUILD_DIR := build
+DIST_DIR := dist
 INSTALL_DIR := $(HOME)/Applications
 EXTENSION_ID := com.zhaoxiaolong.FinderActions.FinderActionsExtension
 XCODEPROJ := FinderActions.xcodeproj
 LSREGISTER := /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister
 
-.PHONY: all generate build install enable reload reset clean
+.PHONY: all generate build install enable reload dmg reset clean
 
 all: install
 
@@ -34,9 +35,19 @@ reload: install enable
 	@killall Finder 2>/dev/null || true
 	@echo "Finder reloaded."
 
+dmg: build
+	rm -rf "$(DIST_DIR)"
+	mkdir -p "$(DIST_DIR)/staging"
+	cp -R "$(BUILD_DIR)/Build/Products/Release/$(APP_NAME).app" "$(DIST_DIR)/staging/$(APP_NAME).app"
+	ln -s /Applications "$(DIST_DIR)/staging/Applications"
+	VERSION=$$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$(DIST_DIR)/staging/$(APP_NAME).app/Contents/Info.plist") && \
+		/usr/sbin/diskutil image create from --format UDZO --volumeName "$(APP_NAME)" "$(DIST_DIR)/staging" "$(DIST_DIR)/$(APP_NAME)-$${VERSION}.dmg"
+	rm -rf "$(DIST_DIR)/staging"
+	@ls -lh "$(DIST_DIR)"/*.dmg
+
 reset:
 	pluginkit -e ignore -i $(EXTENSION_ID) || true
 	-killall Finder
 
 clean:
-	rm -rf $(BUILD_DIR) $(XCODEPROJ)
+	rm -rf $(BUILD_DIR) $(DIST_DIR) $(XCODEPROJ)
