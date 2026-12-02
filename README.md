@@ -159,23 +159,8 @@ Useful targets:
 | `make reload` | Rebuild, reinstall, re-enable, and restart Finder. |
 | `make signing-cert` | Create a local code-signing identity for stable Accessibility grants. |
 | `make app-icon` | Regenerate the app icon asset catalog. |
-| `make dmg` | Package `dist/FinderActions-<version>.dmg`. |
-| `make release` | Build the distribution DMG with universal binaries and ad-hoc signing. |
 | `make reset` | Disable the extension and restart Finder. |
 | `make clean` | Remove build output, the DMG, and the generated Xcode project. |
-
-## Package a release
-
-```sh
-make release
-```
-
-This produces `dist/FinderActions-1.0.0.dmg` containing the app and an Applications
-shortcut for drag-and-drop installation. `make release` forces ad-hoc signing, so the
-artifact does not depend on any local signing identity. The DMG is not notarized.
-
-`make dmg` alone prefers a local "Finder Actions Local Signing" identity when one
-exists, which is convenient for development but unsuitable for distribution.
 
 ## Project layout
 
@@ -184,7 +169,7 @@ FinderActions/             Menu bar host app (unsandboxed)
 FinderActionsExtension/    Finder Sync extension (sandboxed) and actions
 scripts/                   Icon renderer and local signing certificate helper
 project.yml                XcodeGen project specification
-Makefile                   Build, install, and packaging targets
+Makefile                   Build and install targets
 ```
 
 How it works:

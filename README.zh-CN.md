@@ -146,22 +146,8 @@ make install
 | `make reload` | 重新构建、安装、启用扩展并重启访达。 |
 | `make signing-cert` | 创建本地签名证书，避免每次重建后辅助功能授权失效。 |
 | `make app-icon` | 重新生成应用图标资源。 |
-| `make dmg` | 打包 `dist/FinderActions-<version>.dmg`。 |
-| `make release` | 构建用于分发的 DMG：Universal 二进制 + ad-hoc 签名。 |
 | `make reset` | 停用扩展并重启访达。 |
 | `make clean` | 删除构建产物、DMG 和生成的 Xcode 工程。 |
-
-## 打包发布
-
-```sh
-make release
-```
-
-产物为 `dist/FinderActions-1.0.0.dmg`，内含应用和支持拖拽安装的“应用程序”快捷方式。
-`make release` 强制使用 ad-hoc 签名，不依赖任何本机签名身份。该 DMG 未经过公证。
-
-单独执行 `make dmg` 时，如果本机存在 “Finder Actions Local Signing” 证书会优先使用，
-便于开发调试，但不适合对外分发。
 
 ## 项目结构
 
@@ -170,7 +156,7 @@ FinderActions/             菜单栏宿主应用（非沙盒）
 FinderActionsExtension/    访达同步扩展（沙盒）及各项动作
 scripts/                   图标渲染与本地签名证书脚本
 project.yml                XcodeGen 工程描述
-Makefile                   构建、安装与打包目标
+Makefile                   构建与安装目标
 ```
 
 实现方式：

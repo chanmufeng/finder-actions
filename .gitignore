@@ -4,3 +4,8 @@ DerivedData/
 *.xcodeproj
 xcuserdata/
 .DS_Store
+
+# Local agent/maintainer guidance, not published
+AGENTS.md
+CLAUDE.md
+.claude/
