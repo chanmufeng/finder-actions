@@ -25,6 +25,10 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@v7
+        with:
+          # Full history and tags are needed to build the changelog from the
+          # previous release tag.
+          fetch-depth: 0
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -83,13 +87,19 @@ jobs:
           fi
 
           notes="/tmp/release-notes.md"
+          previous="$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)"
           {
             sed "s/@VERSION@/$VERSION/g" .github/RELEASE_TEMPLATE.md
             printf '\n### Changes\n\n'
-            gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
-              -f tag_name="$TAG" --jq .body || true
-            printf '\n### Checksum\n\n```text\n'
-            shasum -a 256 dist/*.dmg
+            if [ -n "$previous" ]; then
+              git log --pretty=format:'- %s (%h)' "${previous}..${TAG}"
+              printf '\n\n**Full Changelog**: https://github.com/%s/compare/%s...%s' \
+                "$GITHUB_REPOSITORY" "$previous" "$TAG"
+            else
+              git log --pretty=format:'- %s (%h)' -20 "$TAG"
+            fi
+            printf '\n\n### Checksum\n\n```text\n'
+            (cd dist && shasum -a 256 -- *.dmg)
             printf '```\n'
           } > "$notes"
 
