@@ -1,8 +1,30 @@
 import Cocoa
 import Darwin
 import FinderSync
+import UniformTypeIdentifiers
 
 final class FinderSync: FIFinderSync {
+    private static let finderIcon: NSImage = {
+        let icon = NSWorkspace.shared.icon(
+            forFile: "/System/Library/CoreServices/Finder.app"
+        )
+        icon.size = NSSize(width: 16, height: 16)
+        return icon
+    }()
+
+    private static let markdownIcon: NSImage = {
+        let type = UTType(filenameExtension: "md") ?? .plainText
+        let icon = NSWorkspace.shared.icon(for: type)
+        icon.size = NSSize(width: 16, height: 16)
+        return icon
+    }()
+
+    private static let textIcon: NSImage = {
+        let icon = NSWorkspace.shared.icon(for: .plainText)
+        icon.size = NSSize(width: 16, height: 16)
+        return icon
+    }()
+
     private let copyPathAction = CopyPathAction()
     private let openTerminalAction = OpenTerminalAction()
     private let newFileAction = NewFileAction()
@@ -47,37 +69,34 @@ final class FinderSync: FIFinderSync {
 
     private func makeFinderActionsItem() -> NSMenuItem {
         let item = NSMenuItem(title: MenuText.root, action: nil, keyEquivalent: "")
-        item.image = NSImage(systemSymbolName: "command", accessibilityDescription: MenuText.root)
+        item.image = Self.finderIcon
         item.submenu = makeActionSubmenu()
         return item
     }
 
     private func makeNewFileItem() -> NSMenuItem {
         let item = NSMenuItem(title: MenuText.newFile, action: nil, keyEquivalent: "")
-        item.image = NSImage(
-            systemSymbolName: "doc.badge.plus",
-            accessibilityDescription: MenuText.newFile
-        )
+        item.image = Self.finderIcon
 
         let submenu = NSMenu(title: MenuText.newFile)
         submenu.addItem(makeNewFileEntry(
             title: MenuText.markdown,
-            symbol: "doc.text",
+            image: Self.markdownIcon,
             action: #selector(newMarkdownFile)
         ))
         submenu.addItem(makeNewFileEntry(
             title: MenuText.text,
-            symbol: "doc.plaintext",
+            image: Self.textIcon,
             action: #selector(newTextFile)
         ))
         item.submenu = submenu
         return item
     }
 
-    private func makeNewFileEntry(title: String, symbol: String, action: Selector) -> NSMenuItem {
+    private func makeNewFileEntry(title: String, image: NSImage, action: Selector) -> NSMenuItem {
         let entry = NSMenuItem(title: title, action: action, keyEquivalent: "")
         entry.target = self
-        entry.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
+        entry.image = image
         return entry
     }
 
