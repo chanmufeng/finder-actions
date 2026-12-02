@@ -7,9 +7,10 @@ final class StatusBarController {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = statusItem.button {
             button.image = NSImage(
-                systemSymbolName: "command",
+                systemSymbolName: "bolt",
                 accessibilityDescription: "Finder Actions"
             )
+            button.image?.isTemplate = true
         }
         statusItem.menu = makeMenu()
     }
