@@ -6,6 +6,7 @@ Finder context menu.
 ## Features
 
 - **拷贝完整路径** — copy the absolute path(s) of the selected item(s) to the clipboard.
+- **拷贝名称** — copy the name(s) of the selected item(s) to the clipboard.
 - **在终端打开** — open Terminal at the selected folder, or at the parent folder of a
   selected file.
 - **新建文件** — create an empty Markdown (`.md`) or text (`.txt`) file. Appears when
@@ -35,6 +36,16 @@ This generates the Xcode project, builds a Release app, copies it to
 During development, use `make reload` to rebuild, reinstall, re-enable the
 extension, and restart Finder.
 
+## Package as DMG
+
+```sh
+make dmg
+```
+
+Creates `dist/FinderActions-<version>.dmg` containing the app and an Applications
+shortcut for drag-and-drop installation. The app is ad-hoc signed, so on another
+Mac it is not notarized: right-click the app and choose Open the first time.
+
 ## Enable the extension
 
 The extension must be enabled once:
@@ -50,7 +61,7 @@ Finder Extensions.
 ## Usage
 
 Right-click any file or folder (or empty space in a Finder window) inside your home
-directory, then choose **访达动作** → **拷贝完整路径** / **在终端打开**.
+directory, then choose **访达动作** → **拷贝完整路径** / **拷贝名称** / **在终端打开**.
 
 The extension only activates inside your home directory. To widen the scope, change
 `directoryURLs` in `FinderActionsExtension/FinderSync.swift` (for example, to the
