@@ -15,7 +15,9 @@ permissions:
 
 jobs:
   build-and-release:
-    runs-on: macos-latest
+    # macos-latest is arm64 and frequently queues for a long time due to
+    # capacity constraints. Intel runners still cross-compile both slices.
+    runs-on: macos-15-intel
     timeout-minutes: 30
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
