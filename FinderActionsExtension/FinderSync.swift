@@ -109,6 +109,7 @@ final class FinderSync: FIFinderSync {
             keyEquivalent: ""
         )
         copyItem.target = self
+        copyItem.image = Self.finderIcon
         submenu.addItem(copyItem)
 
         let terminalItem = NSMenuItem(
@@ -117,6 +118,7 @@ final class FinderSync: FIFinderSync {
             keyEquivalent: ""
         )
         terminalItem.target = self
+        terminalItem.image = Self.finderIcon
         submenu.addItem(terminalItem)
 
         return submenu
