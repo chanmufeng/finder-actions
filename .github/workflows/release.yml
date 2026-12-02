@@ -1,0 +1,99 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Resolve version
+        id: version
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$REF_TYPE" = "tag" ]; then
+            version="${REF_NAME#v}"
+          else
+            version="0.0.0-dev"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Building version $version"
+
+      - name: Build universal DMG
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: make release APP_VERSION="$APP_VERSION" BUILD_NUMBER="$BUILD_NUMBER"
+
+      - name: Verify universal binary
+        run: |
+          set -euo pipefail
+          APP="build/Build/Products/Release/FinderActions.app"
+          MAIN="$APP/Contents/MacOS/FinderActions"
+          EXT="$APP/Contents/PlugIns/FinderActionsExtension.appex/Contents/MacOS/FinderActionsExtension"
+          for binary in "$MAIN" "$EXT"; do
+            lipo -info "$binary"
+            for arch in arm64 x86_64; do
+              lipo -verify_arch "$arch" "$binary"
+            done
+          done
+          ls -lh dist/*.dmg
+          shasum -a 256 dist/*.dmg
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: FinderActions-${{ steps.version.outputs.version }}-dmg
+          path: dist/*.dmg
+          if-no-files-found: error
+
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.dmg --clobber
+            exit 0
+          fi
+
+          notes="/tmp/release-notes.md"
+          {
+            sed "s/@VERSION@/$VERSION/g" .github/RELEASE_TEMPLATE.md
+            printf '\n### Changes\n\n'
+            gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+              -f tag_name="$TAG" --jq .body || true
+            printf '\n### Checksum\n\n```text\n'
+            shasum -a 256 dist/*.dmg
+            printf '```\n'
+          } > "$notes"
+
+          gh release create "$TAG" dist/*.dmg \
+            --title "Finder Actions $VERSION" \
+            --notes-file "$notes" \
+            --verify-tag

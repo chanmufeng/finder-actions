@@ -4,6 +4,9 @@ DIST_DIR := dist
 INSTALL_DIR := $(HOME)/Applications
 EXTENSION_ID := com.zhaoxiaolong.FinderActions.FinderActionsExtension
 XCODEPROJ := FinderActions.xcodeproj
+# Optional overrides for tag builds. Empty values fall back to project.yml.
+APP_VERSION ?= $(shell git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//')
+BUILD_NUMBER ?=
 LSREGISTER := /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister
 # Prefer a stable local signing identity so Accessibility grants survive rebuilds.
 SIGN_IDENTITY := $(shell /usr/bin/security find-identity -v -p codesigning 2>/dev/null | /usr/bin/grep -F "Finder Actions Local Signing" | /usr/bin/head -1 | /usr/bin/sed 's/.*"\(.*\)".*/\1/')
@@ -27,6 +30,8 @@ app-icon:
 build: generate
 	xcodebuild -project $(XCODEPROJ) -scheme FinderActions -configuration Release \
 		-derivedDataPath $(BUILD_DIR) ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+		$(if $(APP_VERSION),MARKETING_VERSION="$(APP_VERSION)") \
+		$(if $(BUILD_NUMBER),CURRENT_PROJECT_VERSION="$(BUILD_NUMBER)") \
 		CODE_SIGN_IDENTITY="$(SIGN_IDENTITY)" build
 
 install: build
@@ -59,14 +64,15 @@ dmg: build
 	/usr/bin/hdiutil attach "$(DIST_DIR)/rw.dmg" -nobrowse -noautoopen && \
 	/usr/bin/SetFile -a C "/Volumes/$(APP_NAME)" && \
 	/usr/bin/hdiutil detach "/Volumes/$(APP_NAME)" && \
-	/usr/sbin/diskutil image create from --format UDZO "$(DIST_DIR)/rw.dmg" "$(DIST_DIR)/$(APP_NAME)-$${VERSION}.dmg"
+	/usr/bin/hdiutil convert "$(DIST_DIR)/rw.dmg" -format UDZO -imagekey zlib-level=9 \
+		-o "$(DIST_DIR)/$(APP_NAME)-$${VERSION}"
 	rm -rf "$(DIST_DIR)/staging" "$(DIST_DIR)/rw.dmg"
 	@ls -lh "$(DIST_DIR)"/*.dmg
 
 # Distribution build: universal, ad-hoc signed, no dependency on a local
 # signing identity so the DMG behaves the same on any Mac.
 release:
-	$(MAKE) dmg SIGN_IDENTITY=-
+	$(MAKE) dmg SIGN_IDENTITY=- APP_VERSION="$(APP_VERSION)" BUILD_NUMBER="$(BUILD_NUMBER)"
 
 reset:
 	pluginkit -e ignore -i $(EXTENSION_ID) || true
