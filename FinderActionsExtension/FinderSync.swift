@@ -26,6 +26,7 @@ final class FinderSync: FIFinderSync {
     }()
 
     private let copyPathAction = CopyPathAction()
+    private let copyNameAction = CopyNameAction()
     private let openTerminalAction = OpenTerminalAction()
     private let newFileAction = NewFileAction()
     private var currentMenuKind: FIMenuKind = .contextualMenuForItems
@@ -112,6 +113,15 @@ final class FinderSync: FIFinderSync {
         copyItem.image = Self.finderIcon
         submenu.addItem(copyItem)
 
+        let nameItem = NSMenuItem(
+            title: MenuText.copyName,
+            action: #selector(copyName),
+            keyEquivalent: ""
+        )
+        nameItem.target = self
+        nameItem.image = Self.finderIcon
+        submenu.addItem(nameItem)
+
         let terminalItem = NSMenuItem(
             title: MenuText.openInTerminal,
             action: #selector(openInTerminal),
@@ -126,6 +136,10 @@ final class FinderSync: FIFinderSync {
 
     @objc private func copyFullPath() {
         copyPathAction.perform(urls: contextURLs())
+    }
+
+    @objc private func copyName() {
+        copyNameAction.perform(urls: contextURLs())
     }
 
     @objc private func openInTerminal() {
