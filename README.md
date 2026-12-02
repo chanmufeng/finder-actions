@@ -118,6 +118,9 @@ Right-click a file, a folder, or empty space inside your home directory, then ch
 one of the items above. Multi-selection is supported for the copy actions; entries are
 joined with newlines.
 
+Quitting Finder Actions from the menu bar removes these context-menu items. Launch the
+app again to restore them.
+
 ### Widening the scope
 
 To use Finder Actions outside your home directory, change `directoryURLs` in

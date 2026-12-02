@@ -46,6 +46,16 @@ final class FinderSync: FIFinderSync {
         return image
     }
 
+    private static let hostBundleIdentifier = "com.zhaoxiaolong.FinderActions"
+
+    /// Finder hosts the extension independently of the menu bar app. Hide the
+    /// menu while the app is not running so quitting it removes the items.
+    private static var isHostRunning: Bool {
+        !NSRunningApplication.runningApplications(
+            withBundleIdentifier: hostBundleIdentifier
+        ).isEmpty
+    }
+
     private let copyPathAction = CopyPathAction()
     private let copyNameAction = CopyNameAction()
     private let openTerminalAction = OpenTerminalAction()
@@ -71,6 +81,8 @@ final class FinderSync: FIFinderSync {
     }
 
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {
+        guard Self.isHostRunning else { return nil }
+
         switch menuKind {
         case .contextualMenuForContainer:
             currentMenuKind = menuKind
