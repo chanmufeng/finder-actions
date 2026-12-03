@@ -37,7 +37,7 @@ Finder Actions 是一个轻量的 macOS 菜单栏应用，内含 Finder 同步�
 1. 打开 [最新 Release](../../releases/latest)，下载 `FinderActions-1.0.0.dmg`。
 2. 打开 DMG，将 **FinderActions** 拖入 **应用程序** 文件夹。
 3. 从“应用程序”启动。应用没有 Dock 图标，请查看菜单栏中的闪电图标。
-4. 启用访达扩展（见下文）。
+4. 首次启动会自动启用访达扩展。
 5. 如需切换隐藏文件，再授予辅助功能权限。
 
 ### 首次启动与 Gatekeeper
@@ -79,6 +79,8 @@ Finder Actions 是一个轻量的 macOS 菜单栏应用，内含 Finder 同步�
 
 ## 启用访达扩展
 
+首次启动时，Finder Actions 会自动启用访达扩展，无需手动设置。若 macOS 拒绝自动启用：
+
 1. 点击菜单栏闪电图标，选择 **Enable Finder Extension…**。
 2. 在访达扩展列表中打开 **Finder Actions**。
 3. 若菜单仍未出现，重启访达：
@@ -87,7 +89,8 @@ Finder Actions 是一个轻量的 macOS 菜单栏应用，内含 Finder 同步�
    killall Finder
    ```
 
-也可以在 **系统设置 > 通用 > 登录项与扩展 > 访达扩展** 中手动开启。
+macOS 还可能要求你允许 Finder Actions 开机启动。请在 **系统设置 > 通用 > 登录项与扩展**
+中允许，否则重启后菜单栏应用不会运行，右键菜单也不会出现。
 
 ## 辅助功能权限
 
@@ -171,7 +174,9 @@ Makefile                   构建与安装目标
 
 | 问题 | 解决方法 |
 | --- | --- |
-| 右键菜单里没有 **访达动作** | 确认扩展已启用；执行 `killall Finder`；确认当前位于主目录内。 |
+| 右键菜单里没有 **访达动作** | 确认菜单栏闪电图标存在；执行 `killall Finder`；扩展只在主目录内生效。 |
+| 启动后扩展仍未启用 | 点击闪电图标 > **Enable Finder Extension…**，打开 Finder Actions，然后重启访达。 |
+| 重启后右键菜单消失 | 在 **系统设置 > 通用 > 登录项与扩展** 中允许 Finder Actions，或重新启动应用。 |
 | 提示“无法打开，因为无法验证开发者” | 按 [首次启动](#首次启动与-gatekeeper) 中的方式放行。 |
 | 提示“FinderActions 已损坏，无法打开” | 这是隔离标记，不是文件损坏。执行 `xattr -dr com.apple.quarantine /Applications/FinderActions.app` 后重新打开。 |
 | 隐藏文件切换无效 | 给 **FinderActions**（不是扩展）授予辅助功能权限，并确认访达正在运行。 |
@@ -182,8 +187,8 @@ Makefile                   构建与安装目标
 
 ### 补充说明
 
-- Finder Actions 启动时会尝试将自身注册为登录项，以便重启后菜单栏应用仍可用。可在
-  **系统设置 > 通用 > 登录项** 中管理。
+- Finder Actions 会请求开机启动，以保证重启后右键菜单仍可用。如果 macOS 要求授权，
+  请在 **系统设置 > 通用 > 登录项与扩展** 中允许。
 - 应用不包含任何网络代码，不收集遥测数据，只读取你主动操作时访达中的选中项。
 
 ## 卸载

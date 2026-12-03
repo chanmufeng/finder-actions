@@ -42,7 +42,7 @@ and builds cleanly, but has not been tested on Intel hardware.
 2. Open the DMG and drag **FinderActions** into **Applications**.
 3. Launch it from Applications. The app has no Dock icon; look for the bolt icon in
    the menu bar.
-4. Enable the Finder extension (see below).
+4. Finder Actions enables the Finder extension automatically on launch.
 5. Grant Accessibility permission only if you want the hidden-file toggle.
 
 ### First launch and Gatekeeper
@@ -88,16 +88,20 @@ Details:
 
 ## Enable the Finder extension
 
+Finder Actions enables its Finder extension automatically on launch; no manual setup
+is needed. If macOS refuses the automatic enablement:
+
 1. Click the bolt icon in the menu bar and choose **Enable Finder Extension…**.
-2. In the Finder Extensions list, turn on **Finder Actions**.
-3. If the menu does not show up, restart Finder:
+2. Turn on **Finder Actions** in the Finder Extensions list.
+3. If the menu still does not appear, restart Finder:
 
    ```sh
    killall Finder
    ```
 
-You can also toggle it manually in **System Settings > General > Login Items &
-Extensions > Finder Extensions**.
+macOS may also ask you to allow Finder Actions to start at login. Approve it in
+**System Settings > General > Login Items & Extensions**, otherwise the menu bar app
+will not be running after a restart and the menu items will not appear.
 
 ## Accessibility permission
 
@@ -187,7 +191,9 @@ How it works:
 
 | Problem | Fix |
 | --- | --- |
-| No **访达动作** item in the context menu | Enable the extension; run `killall Finder`; make sure you are inside your home folder. |
+| No **访达动作** item in the context menu | Make sure Finder Actions is running (bolt icon in the menu bar), then run `killall Finder`; the extension only works inside your home folder. |
+| Extension stays disabled after launch | Use the bolt icon > **Enable Finder Extension…**, turn on Finder Actions, and restart Finder. |
+| Menu items disappear after a restart | Approve Finder Actions in **System Settings > General > Login Items & Extensions**, or launch the app again. |
 | "Cannot be opened because the developer cannot be verified" | Use the Gatekeeper steps in [First launch](#first-launch-and-gatekeeper). |
 | "FinderActions is damaged and can't be opened" | This is quarantine, not corruption. Run `xattr -dr com.apple.quarantine /Applications/FinderActions.app` and open the app again. |
 | Hidden-file toggle does nothing | Grant Accessibility permission to **FinderActions** (not the extension), and make sure Finder is running. |
@@ -198,9 +204,9 @@ How it works:
 
 ### Notes
 
-- Finder Actions registers itself as a login item on launch (best effort) so the menu
-  bar app is available after a reboot. Manage it in **System Settings > General >
-  Login Items**.
+- Finder Actions asks macOS to start at login so the menu keeps working after a
+  restart. If macOS prompts for approval, allow it in **System Settings > General >
+  Login Items & Extensions**.
 - The app contains no networking code, collects no telemetry, and only reads the
   Finder selection you invoke it on.
 
