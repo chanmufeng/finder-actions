@@ -1,5 +1,4 @@
 import AppKit
-import ServiceManagement
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusBarController: StatusBarController?
@@ -8,7 +7,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusBarController = StatusBarController()
-        registerLoginItem()
+        LoginItemManager.registerIfNeeded()
+        FinderExtensionInstaller.enableOnLaunch()
         observeToggleRequests()
     }
 
@@ -46,10 +46,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let stateObserver {
             center.removeObserver(stateObserver)
         }
-    }
-
-    private func registerLoginItem() {
-        // Best effort. Ad-hoc signed builds may be rejected; ignore so launch never fails.
-        try? SMAppService.mainApp.register()
     }
 }

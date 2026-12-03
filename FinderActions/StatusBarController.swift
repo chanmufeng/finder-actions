@@ -48,12 +48,7 @@ final class StatusBarController {
     }
 
     @objc private func openExtensionsSettings() {
-        let url = URL(
-            string: "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointIdentifier=com.apple.FinderSync"
-        )
-        if let url {
-            NSWorkspace.shared.open(url)
-        }
+        FinderExtensionInstaller.openSettings()
     }
 
     @objc private func openAccessibilitySettings() {
